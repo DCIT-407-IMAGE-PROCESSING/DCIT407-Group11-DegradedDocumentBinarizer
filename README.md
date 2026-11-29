@@ -149,19 +149,19 @@ _To be completed once experiments are finished (Week 11)._ This section will sum
 
 ## Team
 
-| #   | Name                   | Student ID | GitHub          | Area                                   |
-| --- | --------------------- -| ---------- | --------------- | -------------------------------------- |
-| 1   | Jedidiah N. S. D. Annan| 22037871   | @bigj15         | Data and I/O                           |
-| 2   | Addo Michael Obiri     | 22182561   | @obirimike      | Preprocessing                          |
-| 3   | Firdaus Maltiti Musah  | 22021182   | @Fir-daus6      | Postprocessing                         |
-| 4   | Jessica Zunuo Puozaa   | 22120404   | @jessy0017      | Global methods (fixed threshold, Otsu) |
-| 5   | Michael Chandi Thomas  | 22241883   | @OMEGA8-CREATOR | Sauvola and parameter study            |
-| 6   | Usman Etaaf Sutura     |22039979    | @Jordaneta      | Niblack and other local methods        |
-| 7   | Zonyra Hubert          | 22167843   | @zonyra-hubert  | OpenCV baselines and tests             |
-| 8   | Anneta D. Dzibolosu    | 22130388   | @annetadd       | Metrics                                |
-| 9   | Immanuel Oheneba Debe  | 22243130   | @Khojoe         | Pipeline and experiments               |
-| 10  | Tetteh J. O. Nathan    |22182128    | @jayrollie69    | Visualization and demo                 |
-| 11  | Alidu Radiyatu         | 22020289   |                 | Report and slides                      |
+| #   | Name                    | Student ID | GitHub          | Area                                   |
+| --- | ----------------------- | ---------- | --------------- | -------------------------------------- |
+| 1   | Jedidiah N. S. D. Annan | 22037871   | @bigj15         | Data and I/O                           |
+| 2   | Addo Michael Obiri      | 22182561   | @obirimike      | Preprocessing                          |
+| 3   | Firdaus Maltiti Musah   | 22021182   | @Fir-daus6      | Postprocessing                         |
+| 4   | Jessica Zunuo Puozaa    | 22120404   | @jessy0017      | Global methods (fixed threshold, Otsu) |
+| 5   | Michael Chandi Thomas   | 22241883   | @OMEGA8-CREATOR | Sauvola and parameter study            |
+| 6   | Usman Etaaf Sutura      | 22039979   | @Jordaneta      | Niblack and other local methods        |
+| 7   | Zonyra Hubert           | 22167843   | @zonyra-hubert  | OpenCV baselines and tests             |
+| 8   | Anneta D. Dzibolosu     | 22130388   | @annetadd       | Metrics                                |
+| 9   | Immanuel Oheneba Debe   | 22243130   | @Khojoe         | Pipeline and experiments               |
+| 10  | Tetteh J. O. Nathan     | 22182128   | @jayrollie69    | Visualization and demo                 |
+| 11  | Alidu Radiyatu          | 22020289   |                 | Report and slides                      |
 
 ## References
 
