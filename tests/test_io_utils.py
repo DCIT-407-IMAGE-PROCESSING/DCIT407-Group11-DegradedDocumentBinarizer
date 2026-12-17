@@ -99,6 +99,15 @@ def test_load_ground_truth_keeps_dark_text_as_zero(tmp_path):
     assert (gt[4:6, 2:8] == 0).all() and gt[0, 0] == 255
 
 
+def test_load_ground_truth_three_channel_bmp(tmp_path):
+    """DIBCO 2017 stores its ground truth as 3-channel BMP; it must still load as 2D 0/255."""
+    page = np.full((10, 10, 3), 255, dtype=np.uint8)
+    page[2:4, 1:9] = 0
+    gt = load_ground_truth(write(tmp_path / "1_gt.bmp", page))
+    assert gt.shape == (10, 10)
+    assert (gt[2:4, 1:9] == 0).all() and (gt[5:] == 255).all()
+
+
 def test_load_ground_truth_invert_option(tmp_path):
     page = np.zeros((10, 10), dtype=np.uint8)
     page[4:6, 2:8] = 255  # white text on black (inverted convention)
