@@ -117,6 +117,11 @@ python experiments/run_comparison.py
 python experiments/parameter_study.py
 ```
 
+The study writes per-image scores and a speed benchmark to `results/tables/`,
+plus a mean-F-measure heatmap to `results/figures/`. It requires paired sample
+images and ground truth in `data/samples/`; the Role 5 theory and results note is
+in [`report/role5_sauvola.md`](report/role5_sauvola.md).
+
 **Run the tests** (checks the from-scratch implementations against OpenCV):
 
 ```bash
