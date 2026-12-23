@@ -28,7 +28,12 @@ def to_gray(image: np.ndarray) -> np.ndarray:
     if image.ndim == 2:
         if image.dtype == np.uint8:
             return image
-        return np.clip(image, 0, 255).astype(np.uint8)
+        values = image.astype(np.float64)
+        if image.dtype == np.uint16:
+            values = values * 255.0 / 65535.0
+        elif np.issubdtype(image.dtype, np.floating) and float(image.max()) <= 1.0:
+            values = values * 255.0
+        return np.clip(np.rint(values), 0, 255).astype(np.uint8)
 
     if image.ndim != 3 or image.shape[2] < 3:
         raise ValueError("image must have shape (H, W) or (H, W, C), C >= 3")
