@@ -34,5 +34,5 @@ def binarize(gray: np.ndarray, threshold: int = 128) -> np.ndarray:
 
     # Boolean mask of background pixels, then map True -> 255 and False -> 0.
     # No per-pixel Python loop: the comparison runs on the whole array at once.
-    background = gray > threshold
+    background = gray >= threshold
     return np.where(background, 255, 0).astype(np.uint8)
