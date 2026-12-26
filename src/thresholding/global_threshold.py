@@ -13,10 +13,9 @@ import numpy as np
 def binarize(gray: np.ndarray, threshold: int = 128) -> np.ndarray:
     """Binarize a grayscale image with one fixed threshold, using NumPy only.
 
-    Rule (identical to cv2.threshold with THRESH_BINARY, so results can be
-    compared exactly):
-        gray >  threshold  ->  255 (background, white)
-        gray <= threshold  ->    0 (text, black)
+    Rule (project contract: only pixels darker than the threshold are text):
+        gray >= threshold  ->  255 (background, white)
+        gray <  threshold  ->    0 (text, black)
 
     Args:
         gray: 2D uint8 array (0-255), the grayscale image.
