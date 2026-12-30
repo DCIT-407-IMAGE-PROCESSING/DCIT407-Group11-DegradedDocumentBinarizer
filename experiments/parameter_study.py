@@ -1,8 +1,10 @@
 """Study Sauvola parameters and benchmark integral-image local statistics.
 
 Run from the repository root with sample image/ground-truth pairs in data/samples:
-    python experiments/parameter_study.py
+    python experiments/parameter_study.py                     six sample pairs
+    python experiments/parameter_study.py --data data/dibco   full dataset
 """
+import argparse
 import sys
 from pathlib import Path
 from timeit import repeat, timeit
@@ -98,7 +100,7 @@ def run_study(
 ) -> pd.DataFrame:
     """Run the parameter grid on each image pair and save tables and a heatmap."""
     pairs = list(image_pairs) if image_pairs is not None else io_utils.list_image_pairs(
-        ROOT / "data"
+        ROOT / "data" / "samples"
     )
     if not pairs:
         raise FileNotFoundError(
@@ -168,8 +170,12 @@ def run_study(
 
 def main() -> None:
     """Run the default Sauvola parameter study."""
+    parser = argparse.ArgumentParser(description="Sauvola parameter study.")
+    parser.add_argument("--data", default=str(ROOT / "data" / "samples"), help="folder of image pairs")
+    args = parser.parse_args()
+
     try:
-        run_study()
+        run_study(io_utils.list_image_pairs(args.data))
     except NotImplementedError as error:
         raise RuntimeError(
             "The parameter study depends on the Role 1 image I/O functions; "
