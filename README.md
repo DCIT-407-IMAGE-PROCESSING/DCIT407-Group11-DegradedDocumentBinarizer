@@ -32,7 +32,7 @@ Real-world uses include digitizing archives and historical records, and preparin
 | Fixed threshold                  | Global baseline | From scratch (NumPy)                                |
 | Otsu                             | Global          | From scratch (NumPy), compared with `cv2.threshold` |
 | Sauvola                          | Local           | From scratch (NumPy, integral images)               |
-| Niblack (optional)               | Local           | From scratch (NumPy)                                |
+| Niblack                          | Local           | From scratch (NumPy)                                |
 | OpenCV adaptive (mean, Gaussian) | Local           | `cv2.adaptiveThreshold` (reference)                 |
 
 **Otsu** chooses the threshold `t` that maximizes the between-class variance of the dark and light pixel groups.
@@ -44,6 +44,10 @@ T(x, y) = m(x, y) * [ 1 + k * ( s(x, y) / R - 1 ) ]
 ```
 
 with typical values `k` in [0.2, 0.5] and `R = 128` for 8-bit images. Local statistics are computed with integral images for speed.
+
+**Niblack** uses the same local statistics with a simpler rule, `T(x, y) = m(x, y) + k * s(x, y)`, where `k` is negative (we use -0.2).
+
+Every method follows the same convention: **0 = text (black), 255 = background (white)**.
 
 ## Project Structure
 
@@ -72,16 +76,18 @@ DCIT407-Group11-DegradedDocumentBinarizer/
 │   └── visualization.py       # side-by-side figures, comparison charts
 ├── experiments/
 │   ├── run_comparison.py      # all methods on all images, saves a CSV
+│   ├── make_figures.py        # report figures from the saved CSV
 │   └── parameter_study.py     # window size / k sweeps for Sauvola
 ├── notebooks/
 │   └── demo.ipynb             # live demo
 ├── tests/
-│   └── test_thresholding.py   # from-scratch vs OpenCV sanity checks
+│   ├── test_thresholding.py   # from-scratch vs OpenCV checks
+│   └── test_*.py              # one test file for each other module
 ├── results/
-│   ├── figures/
-│   └── tables/
-├── report/
-└── slides/
+│   ├── figures/               # charts and side-by-side pages
+│   └── tables/                # scores for every image and method
+├── report/                    # project report and section notes
+└── slides/                    # presentation
 ```
 
 ## Installation
@@ -90,7 +96,7 @@ Requires Python 3.9 or newer.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<organisation>/DCIT407-Group11-DegradedDocumentBinarizer.git
+git clone https://github.com/DCIT-407-IMAGE-PROCESSING/DCIT407-Group11-DegradedDocumentBinarizer.git
 cd DCIT407-Group11-DegradedDocumentBinarizer
 
 # 2. Create and activate a virtual environment
@@ -103,30 +109,40 @@ pip install -r requirements.txt
 
 ## Usage
 
-> The commands below describe the intended workflow and will be kept up to date as the scripts are completed.
+Run every command from the project root. On Windows, use `py` in place of `python` if `python` is not recognised.
 
-**Run the full comparison** (all methods on all images, writes a results table to `results/tables/`):
+**1. Run the tests** (includes checks of our implementations against OpenCV):
+
+```bash
+python -m pytest tests/
+```
+
+**2. Compare all methods** on the six sample pages:
 
 ```bash
 python experiments/run_comparison.py
 ```
 
-**Run the Sauvola parameter study** (window size and `k` sweeps):
+This prints the average scores and saves the score of every image and method to `results/tables/comparison.csv`. Two options are available:
+
+- `--data data/dibco` runs on the full dataset instead of the samples.
+- `--normalize` flattens uneven background lighting first, and saves to `comparison_normalized.csv`.
+
+**3. Create the figures** from the saved scores (run step 2 first):
+
+```bash
+python experiments/make_figures.py
+```
+
+This saves two comparison charts and three side-by-side pages to `results/figures/`.
+
+**4. Run the Sauvola parameter study** (window size and `k`):
 
 ```bash
 python experiments/parameter_study.py
 ```
 
-The study writes per-image scores and a speed benchmark to `results/tables/`,
-plus a mean-F-measure heatmap to `results/figures/`. It requires paired sample
-images and ground truth in `data/samples/`; the Role 5 theory and results note is
-in [`report/role5_sauvola.md`](report/role5_sauvola.md).
-
-**Run the tests** (checks the from-scratch implementations against OpenCV):
-
-```bash
-pytest tests/
-```
+This saves the scores and a speed benchmark to `results/tables/`, and a heatmap to `results/figures/`. It also accepts `--data data/dibco`. The findings are in [`report/role5_sauvola.md`](report/role5_sauvola.md).
 
 **Live demo:** open `notebooks/demo.ipynb` in Jupyter or VS Code and run all cells.
 
@@ -134,9 +150,9 @@ pytest tests/
 
 We use the **DIBCO** (Document Image Binarization Contest) datasets: degraded document images paired with manually produced ground-truth binary images.
 
-- Only a small set of sample images is included in `data/samples/`.
-- The full dataset, its source, and its licence are documented in [`data/README.md`](data/README.md).
-- Download the full dataset from the link given there and place it in the `data/` folder before running the full experiments.
+- Six sample pages with ground truth are included in `data/samples/`, so everything above runs without a download.
+- The full dataset, its source and its terms of use are documented in [`data/README.md`](data/README.md).
+- The full set has 62 pages (DIBCO 2009, 2011, 2013 and 2017). To use it, follow the steps in that file and place it in `data/dibco/`.
 
 ## Evaluation
 
@@ -150,7 +166,33 @@ At least two methods and several parameter settings are compared in tables and c
 
 ## Results
 
-_To be completed once experiments are finished (Week 11)._ This section will summarize the comparison table, key figures, and cases where each method fails.
+> These results are provisional. They cover the **six sample pages** and will be updated after the run on all 62 pages.
+
+Mean scores with default settings (higher is better):
+
+| Method                   | Precision | Recall | F-measure | PSNR (dB) |
+| ------------------------ | --------- | ------ | --------- | --------- |
+| **Sauvola (ours)**       | 0.828     | 0.862  | **0.839** | 15.43     |
+| Otsu (ours)              | 0.631     | 0.912  | 0.703     | 12.60     |
+| OpenCV Otsu              | 0.631     | 0.912  | 0.703     | 12.60     |
+| Fixed threshold          | 0.569     | 0.881  | 0.638     | 10.98     |
+| OpenCV adaptive Gaussian | 0.522     | 0.851  | 0.623     | 10.68     |
+| OpenCV adaptive mean     | 0.499     | 0.908  | 0.621     | 10.38     |
+| Niblack (ours)           | 0.314     | 0.911  | 0.439     | 6.45      |
+
+- **Our Otsu scores the same as OpenCV's**, which supports the from-scratch version.
+- **Sauvola performs best overall**, because it adapts the threshold to each area of the page. It leads clearly on the three handwritten pages, while Otsu is slightly ahead (by 0.02 to 0.04) on the three printed pages.
+- **Best Sauvola settings so far:** window 51 and `k = 0.3`, with a mean F-measure of 0.847.
+
+**A stained page (`dibco2009_H04`).** The global methods turn the stain into a black patch over the text. Otsu scores 0.41 and Sauvola 0.87.
+
+![Results on a stained page](results/figures/page_dibco2009_H04.png)
+
+**Where methods fail**
+
+- **Global thresholds** fail on stains and uneven lighting.
+- **Niblack** marks paper texture as text on empty areas of the page.
+- **Sauvola** can lose faint text on low-contrast pages. On `dibco2011_PR7`, Otsu scores 0.86 and Sauvola 0.82.
 
 ## Team
 
@@ -170,7 +212,7 @@ _To be completed once experiments are finished (Week 11)._ This section will sum
 
 ## References
 
-- DIBCO dataset pages and competition reports (add exact sources and years used).
+- DIBCO 2009, 2011, 2013 and 2017 competition papers: full citations and download pages are in [`data/README.md`](data/README.md).
 - Otsu, N. (1979). A threshold selection method from gray-level histograms. _IEEE Transactions on Systems, Man, and Cybernetics_.
 - Sauvola, J., and Pietikainen, M. (2000). Adaptive document image binarization. _Pattern Recognition_.
 - Niblack, W. (1986). _An Introduction to Digital Image Processing_.
