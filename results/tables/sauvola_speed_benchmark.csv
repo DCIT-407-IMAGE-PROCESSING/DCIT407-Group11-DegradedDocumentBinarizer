@@ -1,2 +1,2 @@
 image,benchmark_shape,window,vectorized_seconds,nested_loop_seconds,speedup,timing_note
-dibco2009_H04.png,581 x 1091,25,0.07244599994737655,15.628127600066364,215.7210558404653,Full image; vectorized time is best of 3.
+H01.bmp,426 x 2025,25,0.08275320008397102,14.923120599938557,180.33285220143537,Full image; vectorized time is best of 3.

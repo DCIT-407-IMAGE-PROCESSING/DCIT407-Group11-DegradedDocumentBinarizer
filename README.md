@@ -166,23 +166,27 @@ At least two methods and several parameter settings are compared in tables and c
 
 ## Results
 
-> These results are provisional. They cover the **six sample pages** and will be updated after the run on all 62 pages.
+All results are averages over **62 pages** (31 handwritten, 31 printed) from DIBCO 2009, 2011, 2013 and 2017, with default settings. Higher is better.
 
-Mean scores with default settings (higher is better):
+| Method                   | Precision | Recall | F-measure | PSNR (dB) | F-measure with `--normalize` |
+| ------------------------ | --------- | ------ | --------- | --------- | ---------------------------- |
+| **Sauvola (ours)**       | 0.875     | 0.805  | **0.820** | 15.91     | 0.802                        |
+| Otsu (ours)              | 0.770     | 0.896  | 0.796     | 15.28     | **0.836**                    |
+| OpenCV Otsu              | 0.770     | 0.896  | 0.796     | 15.28     | **0.836**                    |
+| Fixed threshold          | 0.808     | 0.763  | 0.722     | 14.32     | **0.836**                    |
+| OpenCV adaptive Gaussian | 0.656     | 0.834  | 0.709     | 12.84     | 0.607                        |
+| OpenCV adaptive mean     | 0.603     | 0.910  | 0.703     | 12.37     | 0.582                        |
+| Niblack (ours)           | 0.288     | 0.925  | 0.417     | 6.45      | 0.382                        |
 
-| Method                   | Precision | Recall | F-measure | PSNR (dB) |
-| ------------------------ | --------- | ------ | --------- | --------- |
-| **Sauvola (ours)**       | 0.828     | 0.862  | **0.839** | 15.43     |
-| Otsu (ours)              | 0.631     | 0.912  | 0.703     | 12.60     |
-| OpenCV Otsu              | 0.631     | 0.912  | 0.703     | 12.60     |
-| Fixed threshold          | 0.569     | 0.881  | 0.638     | 10.98     |
-| OpenCV adaptive Gaussian | 0.522     | 0.851  | 0.623     | 10.68     |
-| OpenCV adaptive mean     | 0.499     | 0.908  | 0.621     | 10.38     |
-| Niblack (ours)           | 0.314     | 0.911  | 0.439     | 6.45      |
+![Mean F-measure by method](results/figures/comparison_f_measure.png)
 
-- **Our Otsu scores the same as OpenCV's**, which supports the from-scratch version.
-- **Sauvola performs best overall**, because it adapts the threshold to each area of the page. It leads clearly on the three handwritten pages, while Otsu is slightly ahead (by 0.02 to 0.04) on the three printed pages.
-- **Best Sauvola settings so far:** window 51 and `k = 0.3`, with a mean F-measure of 0.847.
+**Main findings**
+
+- **Our Otsu matches OpenCV's exactly** on every page, which supports the from-scratch version.
+- **Sauvola has the best average without preprocessing, but it does not win on every page.** It scores higher than Otsu on 30 pages and lower on 32. Its strength is that it rarely fails badly: it scores below 0.6 on 3 pages, and Otsu on 10.
+- **Sauvola helps most on handwritten pages** (0.800 against 0.738 for Otsu). On printed pages Otsu is slightly ahead (0.853 against 0.840).
+- **Flattening the background first gives the best average overall.** With `--normalize`, Otsu and the fixed threshold both reach 0.836. It lowers the scores of all the local methods, which already adapt to the lighting.
+- **Best Sauvola settings:** window 51 and `k = 0.2`, with a mean F-measure of 0.829. See [`report/role5_sauvola.md`](report/role5_sauvola.md).
 
 **A stained page (`dibco2009_H04`).** The global methods turn the stain into a black patch over the text. Otsu scores 0.41 and Sauvola 0.87.
 
@@ -190,9 +194,10 @@ Mean scores with default settings (higher is better):
 
 **Where methods fail**
 
-- **Global thresholds** fail on stains and uneven lighting.
+- **Global thresholds** fail on stains and uneven lighting. Otsu's lowest score is 0.28.
 - **Niblack** marks paper texture as text on empty areas of the page.
-- **Sauvola** can lose faint text on low-contrast pages. On `dibco2011_PR7`, Otsu scores 0.86 and Sauvola 0.82.
+- **Sauvola** loses faint text on low-contrast pages. Its lowest score is 0.56, on a page where it finds only 39% of the text.
+- **Background flattening** can amplify noise. On `dibco2011_PR7`, a mostly empty page, it drops Otsu from 0.87 to 0.13.
 
 ## Team
 

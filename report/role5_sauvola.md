@@ -50,54 +50,59 @@ measured speed-up alongside any performance claim.
 
 ## Findings
 
-These results come from the **six sample pages** in `data/samples/`. They will be
-checked again on the full 62-page dataset, so the best settings may change.
+These results come from all **62 pages** of the full dataset (20 settings, 1,240 runs).
 
 ### Best settings
 
 Mean F-measure for each combination:
 
-| Window | k = 0.1 | k = 0.2 | k = 0.3   | k = 0.4 | k = 0.5 |
-| ------ | ------- | ------- | --------- | ------- | ------- |
-| 11     | 0.719   | 0.814   | 0.778     | 0.706   | 0.638   |
-| 25     | 0.713   | 0.839   | 0.835     | 0.787   | 0.717   |
-| 51     | 0.704   | 0.833   | **0.847** | 0.817   | 0.748   |
-| 101    | 0.681   | 0.808   | 0.834     | 0.816   | 0.750   |
+| Window | k = 0.1 | k = 0.2   | k = 0.3 | k = 0.4 | k = 0.5 |
+| ------ | ------- | --------- | ------- | ------- | ------- |
+| 11     | 0.774   | 0.745     | 0.657   | 0.571   | 0.487   |
+| 25     | 0.787   | 0.820     | 0.777   | 0.704   | 0.630   |
+| 51     | 0.770   | **0.829** | 0.810   | 0.752   | 0.676   |
+| 101    | 0.744   | 0.816     | 0.813   | 0.767   | 0.693   |
 
-Window 51 with $k=0.3$ scored highest (0.847). The default, window 25 with
-$k=0.2$, was only 0.008 behind, which is too small a gap to call a clear win on
-six pages. We therefore keep the default until the full run.
+Window 51 with $k=0.2$ scored highest (0.829). The default, window 25 with $k=0.2$,
+was only 0.008 behind. We keep the default in the main comparison because the gain
+is small, and because choosing settings on the same pages used for scoring would
+favour Sauvola over the other methods.
+
+On our six sample pages the best value was $k=0.3$. The change shows why settings
+should not be chosen from a few pages.
 
 ### Effect of k
 
-With window 51, raising $k$ from 0.1 to 0.5 lifted precision from 0.581 to 0.938
-but cut recall from 0.947 to 0.682. For 8-bit images the local standard deviation
+With window 51, raising $k$ from 0.1 to 0.5 lifted precision from 0.683 to 0.962
+but cut recall from 0.942 to 0.585. For 8-bit images the local standard deviation
 $s$ is always below $R=128$, so $s/R-1$ is negative and a larger $k$ lowers the
 threshold. Fewer background pixels are then mistaken for text, but faint ink is
-lost. Values of 0.2 to 0.3 gave the best balance.
+lost. A value of 0.2 gave the best balance for windows of 25 pixels and above.
 
 ### Effect of the window size
 
-Small windows did worst when $k$ was high. At $k=0.5$, mean recall rose from 0.530
-with window 11 to 0.700 with window 101. A small window centred on a letter is
+Small windows did worst when $k$ was high. At $k=0.5$, mean recall rose from 0.378
+with window 11 to 0.613 with window 101. A small window centred on a letter is
 filled mostly by ink, so the local mean drops, the threshold drops with it, and
 part of the letter is missed. A larger window includes more paper.
 
 ### No single setting suits every page
 
-- `dibco2011_HW1` (uneven lighting) did best with window 51, $k=0.5$ (0.899).
-- `dibco2011_PR7` (mostly empty, faint text) did best with window 101, $k=0.2$ (0.885).
+If the best of the 20 settings could be chosen separately for each page, the mean
+F-measure would be 0.890 instead of 0.829. A method that picks its own settings for
+each page is a possible improvement.
 
-### Failure case
+### Failure cases
 
-`dibco2011_PR7` fell to an F-measure of 0.069 with window 11 and $k=0.5$. Precision
-was 1.000 but recall only 0.036, so almost all of the text disappeared. The page has
-low contrast: the median ink level is 88 and the median paper level is 139. With so
-little contrast $s$ is small, and at $k=0.5$ the threshold falls to roughly half of the
-local mean, which is darker than most of the ink.
+With window 11 and $k=0.5$, three pages from DIBCO 2017 (`3`, `4` and `5`) scored 0
+because no text was detected correctly. Even with the default settings, page `17`
+from DIBCO 2017 scored only 0.556. Its precision was 0.987 but its recall was 0.387,
+so most of the text was missed. Low contrast causes this: when $s$ is small, the
+threshold falls well below the local mean and faint ink is treated as background.
 
 ### Speed
 
-The integral-image version was several hundred times faster than nested pixel loops
-on a 581 x 1091 page with window 25, with identical settings. The exact times depend
-on the computer and are recorded in `results/tables/sauvola_speed_benchmark.csv`.
+On the 581 x 1091 sample page `dibco2009_H04` with window 25, the integral-image
+version was about 216 times faster than nested pixel loops with identical settings
+(0.07 s against 15.6 s on our test laptop). Times from the latest run are in
+`results/tables/sauvola_speed_benchmark.csv`.
